@@ -17,7 +17,18 @@ def create_app(config_class=Config):
     # Initialize extensions
     db.init_app(app)
 
+    # Auto-create tables & seed initial data if empty (essential for Render WSGI deployment)
+    with app.app_context():
+        try:
+            db.create_all()
+            if User.query.count() == 0:
+                from seed import run_seed_data
+                run_seed_data(reset=False)
+        except Exception as e:
+            print("DB init note:", e)
+
     login_manager = LoginManager()
+
     login_manager.init_app(app)
     login_manager.login_view = 'auth.login'
     login_manager.login_message_category = 'warning'
