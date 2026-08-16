@@ -2,6 +2,7 @@ services:
   - type: web
     name: hospital-management-system
     env: python
+    plan: free
     buildCommand: pip install -r requirements.txt && python seed.py
     startCommand: gunicorn app:app
     envVars:
@@ -9,3 +10,4 @@ services:
         generateValue: true
       - key: PYTHON_VERSION
         value: 3.11.0
+
