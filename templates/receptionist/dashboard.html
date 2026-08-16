@@ -1,0 +1,236 @@
+{% extends "base.html" %}
+
+{% block title %}Receptionist Dashboard - {{ hospital_name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+  <div>
+    <h3 class="fw-bold mb-1"><i class="fas fa-headset text-info me-2"></i>Reception & Front Desk Dashboard</h3>
+    <p class="text-muted small mb-0">Welcome back, <strong class="text-teal">{{ current_user.name }}</strong> (Receptionist)</p>
+  </div>
+  
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{{ url_for('patients.add') }}" class="btn btn-teal btn-sm"><i class="fas fa-user-plus me-1"></i> Register Patient</a>
+    <a href="{{ url_for('appointments.book') }}" class="btn btn-outline-teal btn-sm"><i class="fas fa-calendar-plus me-1"></i> Book Appointment</a>
+    <a href="{{ url_for('billing.add') }}" class="btn btn-outline-warning btn-sm"><i class="fas fa-file-invoice-dollar me-1"></i> Create Bill</a>
+  </div>
+</div>
+
+<!-- Receptionist Stat Cards Grid -->
+<div class="row g-3 mb-4">
+  <div class="col-lg-2col-md-4 col-sm-6 flex-grow-1">
+    <div class="stat-card">
+      <div class="d-flex align-items-center justify-content-between gap-2">
+        <div class="min-w-0">
+          <span class="stat-label">Today's Visits</span>
+          <h3 class="stat-value text-primary">{{ stats.todays_appointments_count }}</h3>
+        </div>
+        <div class="stat-icon blue"><i class="fas fa-calendar-day"></i></div>
+      </div>
+      <div class="mt-2 small text-muted">Total booked today</div>
+    </div>
+  </div>
+  <div class="col-lg-2col-md-4 col-sm-6 flex-grow-1">
+    <div class="stat-card">
+      <div class="d-flex align-items-center justify-content-between gap-2">
+        <div class="min-w-0">
+          <span class="stat-label">Pending Bookings</span>
+          <h3 class="stat-value text-warning">{{ stats.pending_appointments_count }}</h3>
+        </div>
+        <div class="stat-icon orange"><i class="fas fa-hourglass-half"></i></div>
+      </div>
+      <div class="mt-2 small text-muted">Awaiting confirmation</div>
+    </div>
+  </div>
+  <div class="col-lg-2col-md-4 col-sm-6 flex-grow-1">
+    <div class="stat-card">
+      <div class="d-flex align-items-center justify-content-between gap-2">
+        <div class="min-w-0">
+          <span class="stat-label">Total Patients</span>
+          <h3 class="stat-value text-teal">{{ stats.total_patients }}</h3>
+        </div>
+        <div class="stat-icon teal"><i class="fas fa-user-injured"></i></div>
+      </div>
+      <div class="mt-2 small text-muted">Registered in database</div>
+    </div>
+  </div>
+  <div class="col-lg-2col-md-4 col-sm-6 flex-grow-1">
+    <div class="stat-card">
+      <div class="d-flex align-items-center justify-content-between gap-2">
+        <div class="min-w-0">
+          <span class="stat-label">Available Doctors</span>
+          <h3 class="stat-value text-info">{{ stats.available_doctors_count }}</h3>
+        </div>
+        <div class="stat-icon blue"><i class="fas fa-user-md"></i></div>
+      </div>
+      <div class="mt-2 small text-muted">Active medical staff</div>
+    </div>
+  </div>
+  <div class="col-lg-2col-md-4 col-sm-6 flex-grow-1">
+    <div class="stat-card">
+      <div class="d-flex align-items-center justify-content-between gap-2">
+        <div class="min-w-0">
+          <span class="stat-label">New Today</span>
+          <h3 class="stat-value text-success">{{ stats.todays_registrations_count }}</h3>
+        </div>
+        <div class="stat-icon green"><i class="fas fa-user-check"></i></div>
+      </div>
+      <div class="mt-2 small text-muted">Registered today</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <!-- Today's Appointments Desk -->
+  <div class="col-lg-8">
+    <div class="card-custom h-100">
+      <div class="card-custom-header">
+        <h5><i class="fas fa-clipboard-list text-teal me-2"></i> Today's Appointment Desk ({{ today.strftime('%b %d, %Y') }})</h5>
+        <a href="{{ url_for('appointments.index') }}" class="btn btn-outline-secondary btn-sm">All Appointments</a>
+      </div>
+      <div class="card-custom-body p-0">
+        <div class="table-responsive">
+          <table class="table table-custom align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Patient</th>
+                <th>Assigned Doctor</th>
+                <th>Status</th>
+                <th class="text-end">Desk Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% if todays_appointments %}
+                {% for app in todays_appointments %}
+                <tr>
+                  <td><span class="badge bg-light text-dark border"><i class="far fa-clock me-1"></i>{{ app.appointment_time }}</span></td>
+                  <td>
+                    <div class="fw-semibold">{{ app.patient.name }}</div>
+                    <div class="small text-muted">{{ app.patient.patient_id }} • <i class="fas fa-phone fa-xs me-1"></i>{{ app.patient.phone }}</div>
+                  </td>
+                  <td>Dr. {{ app.doctor.name }}<br><span class="small text-muted">{{ app.doctor.specialization }}</span></td>
+                  <td>
+                    {% if app.status == 'Scheduled' %}
+                      <span class="badge badge-status badge-scheduled">Scheduled</span>
+                    {% elif app.status == 'Confirmed' %}
+                      <span class="badge badge-status badge-confirmed">Confirmed</span>
+                    {% elif app.status == 'Completed' %}
+                      <span class="badge badge-status badge-completed">Completed</span>
+                    {% else %}
+                      <span class="badge badge-status badge-cancelled">{{ app.status }}</span>
+                    {% endif %}
+                  </td>
+                  <td class="text-end">
+                    {% if app.status == 'Scheduled' %}
+                    <form action="{{ url_for('appointments.update_status', id=app.id) }}" method="POST" class="d-inline">
+                      <input type="hidden" name="status" value="Confirmed">
+                      <button type="submit" class="btn btn-sm btn-outline-success" title="Confirm Check-in"><i class="fas fa-check"></i> Confirm</button>
+                    </form>
+                    {% endif %}
+                    <a href="{{ url_for('billing.add', patient_id=app.patient_id, appointment_id=app.id) }}" class="btn btn-outline-warning btn-sm" title="Generate Invoice"><i class="fas fa-file-invoice"></i> Bill</a>
+                  </td>
+                </tr>
+                {% endfor %}
+              {% else %}
+                <tr>
+                  <td colspan="5" class="text-center text-muted py-4">No appointments scheduled for today.</td>
+                </tr>
+              {% endif %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Available Doctors Directory -->
+  <div class="col-lg-4">
+    <div class="card-custom h-100">
+      <div class="card-custom-header">
+        <h5><i class="fas fa-user-md text-primary me-2"></i> On-Duty Doctors</h5>
+        <a href="{{ url_for('doctors.index') }}" class="btn btn-outline-secondary btn-sm">View Directory</a>
+      </div>
+      <div class="card-custom-body p-0">
+        <ul class="list-group list-group-flush">
+          {% if available_doctors %}
+            {% for doc in available_doctors %}
+            <li class="list-group-item p-3">
+              <div class="d-flex align-items-center justify-content-between">
+                <div>
+                  <h6 class="mb-0 fw-bold">Dr. {{ doc.name }}</h6>
+                  <span class="small text-teal">{{ doc.specialization }}</span>
+                  <div class="small text-muted"><i class="far fa-clock me-1"></i>{{ doc.availability }}</div>
+                </div>
+                <div class="text-end">
+                  <span class="badge bg-light text-dark border">₹{{ doc.consultation_fee }}</span>
+                </div>
+              </div>
+            </li>
+            {% endfor %}
+          {% else %}
+            <li class="list-group-item text-center text-muted py-4">No active doctors on duty.</li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Recent Billing Transactions -->
+<div class="card-custom">
+  <div class="card-custom-header">
+    <h5><i class="fas fa-file-invoice-dollar text-warning me-2"></i> Recent Billing & Payment Receipts</h5>
+    <a href="{{ url_for('billing.index') }}" class="btn btn-outline-secondary btn-sm">Billing Register</a>
+  </div>
+  <div class="card-custom-body p-0">
+    <div class="table-responsive">
+      <table class="table table-custom align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Invoice ID</th>
+            <th>Date</th>
+            <th>Patient</th>
+            <th>Total Amount</th>
+            <th>Balance Due</th>
+            <th>Status</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if recent_bills %}
+            {% for bill in recent_bills %}
+            <tr>
+              <td class="fw-semibold text-teal">{{ bill.invoice_id }}</td>
+              <td><span class="small text-muted">{{ bill.invoice_date.strftime('%b %d, %Y') }}</span></td>
+              <td>
+                <div class="fw-semibold">{{ bill.patient.name }}</div>
+                <div class="small text-muted">{{ bill.patient.patient_id }}</div>
+              </td>
+              <td class="fw-semibold">₹{{ bill.total_amount }}</td>
+              <td class="text-danger fw-semibold">₹{{ bill.balance_due }}</td>
+              <td>
+                {% if bill.payment_status == 'Paid' %}
+                  <span class="badge badge-status badge-paid">Paid</span>
+                {% elif bill.payment_status == 'Partially Paid' %}
+                  <span class="badge badge-status badge-partially">Partially Paid</span>
+                {% else %}
+                  <span class="badge badge-status badge-pending">Pending</span>
+                {% endif %}
+              </td>
+              <td class="text-end">
+                <a href="{{ url_for('billing.invoice', id=bill.id) }}" class="btn btn-outline-secondary btn-sm"><i class="fas fa-print me-1"></i> Invoice</a>
+              </td>
+            </tr>
+            {% endfor %}
+          {% else %}
+            <tr>
+              <td colspan="7" class="text-center text-muted py-4">No billing records found.</td>
+            </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

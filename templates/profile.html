@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile - {{ hospital_name }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card-custom mb-4">
+      <div class="card-custom-header">
+        <h5><i class="fas fa-user-circle text-teal me-2"></i> User Profile & Account Details</h5>
+        <span class="badge bg-teal text-white text-capitalize">{{ current_user.role }}</span>
+      </div>
+      <div class="card-custom-body">
+        <div class="d-flex align-items-center gap-4 mb-4 pb-4 border-bottom">
+          <div class="avatar bg-teal text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 72px; height: 72px; font-size: 2rem;">
+            {% set user_role = current_user.role.lower() if current_user.role else 'patient' %}
+            {% if user_role == 'admin' %}
+              <i class="fas fa-user-shield"></i>
+            {% elif user_role == 'doctor' %}
+              <i class="fas fa-user-md"></i>
+            {% elif user_role == 'receptionist' %}
+              <i class="fas fa-headset"></i>
+            {% else %}
+              <i class="fas fa-user-injured"></i>
+            {% endif %}
+          </div>
+
+          <div>
+            <h4 class="fw-bold mb-1">{{ current_user.name }}</h4>
+            <p class="text-muted mb-0"><i class="fas fa-envelope me-1"></i> {{ current_user.email }}</p>
+            <p class="text-muted small mb-0"><i class="fas fa-phone me-1"></i> {{ current_user.phone or 'Not specified' }}</p>
+          </div>
+        </div>
+
+        <h6 class="fw-bold mb-3 text-teal">Account Details</h6>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label text-muted small">Full Name</label>
+            <div class="form-control bg-light">{{ current_user.name }}</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label text-muted small">Email Address</label>
+            <div class="form-control bg-light">{{ current_user.email }}</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label text-muted small">Phone Number</label>
+            <div class="form-control bg-light">{{ current_user.phone or 'N/A' }}</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label text-muted small">Role Permissions</label>
+            <div class="form-control bg-light text-capitalize">{{ current_user.role }}</div>
+          </div>
+        </div>
+
+        {% if patient_profile %}
+        <hr class="my-4">
+        <h6 class="fw-bold mb-3 text-teal"><i class="fas fa-id-card me-2"></i> Patient Health Record</h6>
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label text-muted small">Patient ID</label>
+            <div class="form-control bg-light fw-bold text-teal">{{ patient_profile.patient_id }}</div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label text-muted small">Blood Group</label>
+            <div class="form-control bg-light">{{ patient_profile.blood_group or 'N/A' }}</div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label text-muted small">Gender & Age</label>
+            <div class="form-control bg-light">{{ patient_profile.gender }}, {{ patient_profile.age }} Years</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label text-muted small">Emergency Contact</label>
+            <div class="form-control bg-light">{{ patient_profile.emergency_contact or 'N/A' }} ({{ patient_profile.emergency_phone or 'N/A' }})</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label text-muted small">Known Allergies</label>
+            <div class="form-control bg-light">{{ patient_profile.allergies or 'None reported' }}</div>
+          </div>
+        </div>
+        {% endif %}
+
+        {% if doctor_profile %}
+        <hr class="my-4">
+        <h6 class="fw-bold mb-3 text-teal"><i class="fas fa-stethoscope me-2"></i> Doctor Medical Profile</h6>
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label text-muted small">Doctor ID</label>
+            <div class="form-control bg-light fw-bold text-teal">{{ doctor_profile.doctor_id }}</div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label text-muted small">Specialization</label>
+            <div class="form-control bg-light">{{ doctor_profile.specialization }}</div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label text-muted small">Qualification</label>
+            <div class="form-control bg-light">{{ doctor_profile.qualification }}</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label text-muted small">Consultation Fee</label>
+            <div class="form-control bg-light fw-semibold text-success">₹{{ doctor_profile.consultation_fee }}</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label text-muted small">Availability Hours</label>
+            <div class="form-control bg-light">{{ doctor_profile.availability }}</div>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

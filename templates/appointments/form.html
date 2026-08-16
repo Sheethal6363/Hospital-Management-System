@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}{% if appointment %}Reschedule Appointment ({{ appointment.appointment_id }}){% else %}Book Appointment - {{ hospital_name }}{% endif %}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="card-custom">
+      <div class="card-custom-header">
+        <h5><i class="fas fa-calendar-check text-teal me-2"></i> {% if appointment %}Reschedule Appointment ({{ appointment.appointment_id }}){% else %}Book Doctor Appointment{% endif %}</h5>
+      </div>
+      <div class="card-custom-body">
+        
+        <form action="{% if appointment %}{{ url_for('appointments.reschedule', id=appointment.id) }}{% else %}{{ url_for('appointments.book') }}{% endif %}" method="POST">
+
+          <!-- Patient Selection -->
+          {% if current_patient %}
+            <div class="alert alert-info py-2 px-3 mb-3 small">
+              <strong>Patient:</strong> {{ current_patient.name }} ({{ current_patient.patient_id }})
+            </div>
+            <input type="hidden" name="patient_id" value="{{ current_patient.id }}">
+          {% else %}
+            <div class="mb-3">
+              <label class="form-label font-weight-medium">Select Patient <span class="text-danger">*</span></label>
+              <select name="patient_id" class="form-select" required {% if appointment %}disabled{% endif %}>
+                <option value="">-- Select Registered Patient --</option>
+                {% for pat in patients %}
+                <option value="{{ pat.id }}" {% if appointment and appointment.patient_id == pat.id %}selected{% endif %}>{{ pat.name }} ({{ pat.patient_id }} • Phone: {{ pat.phone }})</option>
+                {% endfor %}
+              </select>
+            </div>
+          {% endif %}
+
+          <!-- Doctor Selection -->
+          <div class="mb-3">
+            <label class="form-label font-weight-medium">Select Specialist Doctor <span class="text-danger">*</span></label>
+            <select name="doctor_id" class="form-select" required>
+              <option value="">-- Select Specialist Doctor --</option>
+              {% for doc in doctors %}
+              <option value="{{ doc.id }}" {% if (appointment and appointment.doctor_id == doc.id) or (request.args.get('doctor_id', type=int) == doc.id) %}selected{% endif %}>
+                Dr. {{ doc.name }} ({{ doc.specialization }} • Fee: ₹{{ "%.2f"|format(doc.consultation_fee) }})
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <!-- Date & Time Slot -->
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label font-weight-medium">Appointment Date <span class="text-danger">*</span></label>
+              <input type="date" name="appointment_date" value="{{ appointment.appointment_date.strftime('%Y-%m-%d') if appointment else '' }}" class="form-control" min="{{ current_date or '' }}" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label font-weight-medium">Time Slot <span class="text-danger">*</span></label>
+              <select name="appointment_time" class="form-select" required>
+                <option value="">-- Choose Time Slot --</option>
+                {% for slot in time_slots %}
+                <option value="{{ slot }}" {% if appointment and appointment.appointment_time == slot %}selected{% endif %}>{{ slot }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+
+          <div class="alert alert-light border small text-muted mb-3">
+            <i class="fas fa-info-circle text-info me-1"></i> The system automatically checks for doctor slot conflicts and prevents double-booking.
+          </div>
+
+          <!-- Reason & Notes -->
+          <div class="mb-4">
+            <label class="form-label font-weight-medium">Reason for Consultation</label>
+            <textarea name="reason" class="form-control" rows="2" placeholder="e.g. Chest discomfort, routine checkup, fever...">{{ appointment.reason if appointment else '' }}</textarea>
+          </div>
+
+          <div class="d-flex justify-content-end gap-2 border-top pt-3">
+            <a href="{{ url_for('appointments.index') }}" class="btn btn-outline-secondary">Cancel</a>
+            <button type="submit" class="btn btn-teal px-4 fw-semibold">
+              {% if appointment %}Confirm Reschedule{% else %}Confirm Appointment Booking{% endif %}
+            </button>
+          </div>
+        </form>
+
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

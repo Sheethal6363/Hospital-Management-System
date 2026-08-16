@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}{{ hospital_name }}{% endblock %}</title>
+  
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  <!-- Custom Design System CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  {% if current_user.is_authenticated %}
+    <div class="app-layout">
+      <!-- Sidebar Navigation -->
+      <aside class="sidebar">
+        <div class="sidebar-brand">
+          <i class="fas fa-heartpulse fa-lg text-teal"></i>
+          <span>HealthPulse</span>
+        </div>
+        <ul class="sidebar-menu">
+          {% set user_role = current_user.role.lower() if current_user.role else 'patient' %}
+
+          <li class="sidebar-item">
+            <a href="{{ url_for('dashboard.index') }}" class="sidebar-link {% if request.endpoint and 'dashboard' in request.endpoint %}active{% endif %}">
+              <i class="fas fa-chart-line"></i> <span>Dashboard</span>
+            </a>
+          </li>
+
+          {% if user_role == 'admin' %}
+            <li class="sidebar-item">
+              <a href="{{ url_for('patients.index') }}" class="sidebar-link {% if request.endpoint and 'patients' in request.endpoint %}active{% endif %}">
+                <i class="fas fa-user-injured"></i> <span>Patients</span>
+              </a>
+            </li>
+            <li class="sidebar-item">
+              <a href="{{ url_for('doctors.index') }}" class="sidebar-link {% if request.endpoint and 'doctors' in request.endpoint %}active{% endif %}">
+                <i class="fas fa-user-md"></i> <span>Doctors</span>
+              </a>
+            </li>
+            <li class="sidebar-item">
+              <a href="{{ url_for('appointments.index') }}" class="sidebar-link {% if request.endpoint and 'appointments' in request.endpoint %}active{% endif %}">
+                <i class="fas fa-calendar-check"></i> <span>Appointments</span>
+              </a>
+            </li>
+            <li class="sidebar-item">
+              <a href="{{ url_for('medical_records.index') }}" class="sidebar-link {% if request.endpoint and 'medical_records' in request.endpoint %}active{% endif %}">
+                <i class="fas fa-notes-medical"></i> <span>Medical Records</span>
+              </a>
+            </li>
+            <li class="sidebar-item">
+              <a href="{{ url_for('prescriptions.index') }}" class="sidebar-link {% if request.endpoint and 'prescriptions' in request.endpoint %}active{% endif %}">
+                <i class="fas fa-pills"></i> <span>Prescriptions</span>
+              </a>
+            </li>
+            <li class="sidebar-item">
+              <a href="{{ url_for('billing.index') }}" class="sidebar-link {% if request.endpoint and 'billing' in request.endpoint %}active{% endif %}">
+                <i class="fas fa-file-invoice-dollar"></i> <span>Billing & Payments</span>
+              </a>
+            </li>
+            <li class="sidebar-item">
+              <a href="{{ url_for('reports.index') }}" class="sidebar-link {% if request.endpoint and 'reports' in request.endpoint %}active{% endif %}">
+                <i class="fas fa-file-alt"></i> <span>Reports</span>
+              </a>
+            </li>
+
+          {% elif user_role == 'doctor' %}
+            <li class="sidebar-item">
+              <a href="{{ url_for('appointments.index') }}" class="sidebar-link {% if request.endpoint and 'appointments' in request.endpoint %}active{% endif %}">
+                <i class="fas fa-calendar-check"></i> <span>My Appointments</span>
+              </a>
+            </li>
+            <li class="sidebar-item">
+              <a href="{{ url_for('patients.index') }}" class="sidebar-link {% if request.endpoint and 'patients' in request.endpoint %}active{% endif %}">
+                <i class="fas fa-user-injured"></i> <span>My Patients</span>
+              </a>
+            </li>
+            <li class="sidebar-item">
+              <a href="{{ url_for('medical_records.index') }}" class="sidebar-link {% if request.endpoint and 'medical_records' in request.endpoint %}active{% endif %}">
+                <i class="fas fa-notes-medical"></i> <span>Medical Records</span>
+              </a>
+            </li>
+            <li class="sidebar-item">
+              <a href="{{ url_for('prescriptions.index') }}" class="sidebar-link {% if request.endpoint and 'prescriptions' in request.endpoint %}active{% endif %}">
+                <i class="fas fa-pills"></i> <span>Prescriptions</span>
+              </a>
+            </li>
+            <li class="sidebar-item">
+              <a href="{{ url_for('dashboard.profile') }}" class="sidebar-link {% if request.endpoint == 'dashboard.profile' %}active{% endif %}">
+                <i class="fas fa-user-circle"></i> <span>My Profile</span>
+              </a>
+            </li>
+
+          {% elif user_role == 'receptionist' %}
+            <li class="sidebar-item">
+              <a href="{{ url_for('patients.index') }}" class="sidebar-link {% if request.endpoint and 'patients' in request.endpoint and request.endpoint != 'patients.add' %}active{% endif %}">
+                <i class="fas fa-user-injured"></i> <span>Patients</span>
+              </a>
+            </li>
+            <li class="sidebar-item">
+              <a href="{{ url_for('doctors.index') }}" class="sidebar-link {% if request.endpoint and 'doctors' in request.endpoint %}active{% endif %}">
+                <i class="fas fa-user-md"></i> <span>Doctors</span>
+              </a>
+            </li>
+            <li class="sidebar-item">
+              <a href="{{ url_for('appointments.index') }}" class="sidebar-link {% if request.endpoint and 'appointments' in request.endpoint %}active{% endif %}">
+                <i class="fas fa-calendar-check"></i> <span>Appointments</span>
+              </a>
+            </li>
+            <li class="sidebar-item">
+              <a href="{{ url_for('billing.index') }}" class="sidebar-link {% if request.endpoint and 'billing' in request.endpoint %}active{% endif %}">
+                <i class="fas fa-file-invoice-dollar"></i> <span>Billing & Payments</span>
+              </a>
+            </li>
+            <li class="sidebar-item">
+              <a href="{{ url_for('patients.add') }}" class="sidebar-link {% if request.endpoint == 'patients.add' %}active{% endif %}">
+                <i class="fas fa-user-plus"></i> <span>Patient Registration</span>
+              </a>
+            </li>
+            <li class="sidebar-item">
+              <a href="{{ url_for('reports.index') }}" class="sidebar-link {% if request.endpoint and 'reports' in request.endpoint %}active{% endif %}">
+                <i class="fas fa-file-alt"></i> <span>Reports</span>
+              </a>
+            </li>
+            <li class="sidebar-item">
+              <a href="{{ url_for('dashboard.profile') }}" class="sidebar-link {% if request.endpoint == 'dashboard.profile' %}active{% endif %}">
+                <i class="fas fa-user-circle"></i> <span>My Profile</span>
+              </a>
+            </li>
+
+          {% else %} {# Patient #}
+            <li class="sidebar-item">
+              <a href="{{ url_for('appointments.index') }}" class="sidebar-link {% if request.endpoint and 'appointments' in request.endpoint %}active{% endif %}">
+                <i class="fas fa-calendar-check"></i> <span>My Appointments</span>
+              </a>
+            </li>
+            <li class="sidebar-item">
+              <a href="{{ url_for('medical_records.index') }}" class="sidebar-link {% if request.endpoint and 'medical_records' in request.endpoint %}active{% endif %}">
+                <i class="fas fa-notes-medical"></i> <span>My Medical Records</span>
+              </a>
+            </li>
+            <li class="sidebar-item">
+              <a href="{{ url_for('prescriptions.index') }}" class="sidebar-link {% if request.endpoint and 'prescriptions' in request.endpoint %}active{% endif %}">
+                <i class="fas fa-pills"></i> <span>My Prescriptions</span>
+              </a>
+            </li>
+            <li class="sidebar-item">
+              <a href="{{ url_for('billing.index') }}" class="sidebar-link {% if request.endpoint and 'billing' in request.endpoint %}active{% endif %}">
+                <i class="fas fa-file-invoice-dollar"></i> <span>My Bills</span>
+              </a>
+            </li>
+            <li class="sidebar-item">
+              <a href="{{ url_for('dashboard.profile') }}" class="sidebar-link {% if request.endpoint == 'dashboard.profile' %}active{% endif %}">
+                <i class="fas fa-user-circle"></i> <span>My Profile</span>
+              </a>
+            </li>
+          {% endif %}
+
+          <li class="sidebar-item">
+            <a href="{{ url_for('dashboard.settings') }}" class="sidebar-link {% if request.endpoint == 'dashboard.settings' %}active{% endif %}">
+              <i class="fas fa-cog"></i> <span>Settings</span>
+            </a>
+          </li>
+          <li class="sidebar-item">
+            <a href="{{ url_for('auth.logout') }}" class="sidebar-link text-danger">
+              <i class="fas fa-sign-out-alt"></i> <span>Logout</span>
+            </a>
+          </li>
+        </ul>
+
+        <div class="p-3 border-top border-secondary border-opacity-25 text-center text-muted small">
+          <i class="fas fa-user-circle me-1"></i> {{ current_user.name }}
+          <div class="badge bg-teal text-white mt-1 text-capitalize">{{ current_user.role }}</div>
+        </div>
+      </aside>
+
+      <!-- Main Shell -->
+      <div class="main-content">
+        <!-- Top Navbar -->
+        <header class="topbar">
+          <div class="d-flex align-items-center gap-3">
+            <button class="btn btn-outline-secondary btn-sm d-lg-none" id="sidebar-toggle">
+              <i class="fas fa-bars"></i>
+            </button>
+            <div class="position-relative d-none d-md-block" style="width: 320px;">
+              <div class="input-group input-group-sm">
+                <span class="input-group-text bg-transparent border-end-0"><i class="fas fa-search text-muted"></i></span>
+                <input type="text" class="form-control border-start-0 ps-0" id="global-search-input" placeholder="Search patients, doctors..." autocomplete="off">
+              </div>
+              <div class="position-absolute w-100 bg-white border rounded shadow-lg mt-1" id="global-search-results" style="display: none; z-index: 1050; max-height: 300px; overflow-y: auto;"></div>
+            </div>
+          </div>
+
+          <div class="d-flex align-items-center gap-3">
+            <!-- Theme Switcher -->
+            <button class="btn btn-sm btn-outline-secondary rounded-circle" id="theme-toggle-btn" title="Toggle Light/Dark Theme">
+              <i class="fas fa-moon"></i>
+            </button>
+
+            <!-- User Menu -->
+            <div class="dropdown">
+              <button class="btn btn-link text-decoration-none dropdown-toggle d-flex align-items-center gap-2 p-0" type="button" data-bs-toggle="dropdown">
+                <div class="avatar bg-teal text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 36px; height: 36px; font-size: 1rem;">
+                  {% set user_role = current_user.role.lower() if current_user.role else 'patient' %}
+                  {% if user_role == 'admin' %}
+                    <i class="fas fa-user-shield"></i>
+                  {% elif user_role == 'doctor' %}
+                    <i class="fas fa-user-md"></i>
+                  {% elif user_role == 'receptionist' %}
+                    <i class="fas fa-headset"></i>
+                  {% else %}
+                    <i class="fas fa-user-injured"></i>
+                  {% endif %}
+                </div>
+
+                <div class="d-none d-md-flex flex-column text-start">
+                  <span class="font-weight-medium text-main leading-tight">{{ current_user.name }}</span>
+                  <span class="text-muted small leading-tight text-capitalize" style="font-size: 0.75rem;">{{ current_user.role }}</span>
+                </div>
+              </button>
+              <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                <li><a class="dropdown-item" href="{{ url_for('dashboard.index') }}"><i class="fas fa-chart-line me-2"></i>Dashboard</a></li>
+                <li><a class="dropdown-item" href="{{ url_for('dashboard.profile') }}"><i class="fas fa-user-circle me-2"></i>My Profile</a></li>
+                <li><a class="dropdown-item" href="{{ url_for('dashboard.settings') }}"><i class="fas fa-cog me-2"></i>Settings</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item text-danger" href="{{ url_for('auth.logout') }}"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+              </ul>
+            </div>
+          </div>
+        </header>
+
+
+        <!-- Flash Messages -->
+        <main class="content-area">
+          {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+              {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm" role="alert">
+                  {{ message }}
+                  <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+              {% endfor %}
+            {% endif %}
+          {% endwith %}
+
+          {% block content %}{% endblock %}
+        </main>
+      </div>
+    </div>
+  {% else %}
+    <!-- Public Header / Navbar for Guest User -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top shadow-sm">
+      <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2 font-weight-bold" href="{{ url_for('index') }}">
+          <i class="fas fa-heartpulse text-teal fa-lg"></i>
+          <span>{{ hospital_name }}</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarPublic">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarPublic">
+          <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+            <li class="nav-item"><a class="nav-link active" href="{{ url_for('index') }}#home">Home</a></li>
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('index') }}#about">About Us</a></li>
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('index') }}#services">Services</a></li>
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('index') }}#doctors">Doctors</a></li>
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('index') }}#contact">Contact</a></li>
+          </ul>
+          <div class="d-flex align-items-center gap-2">
+            <button class="btn btn-sm btn-outline-light rounded-circle me-2" id="theme-toggle-btn">
+              <i class="fas fa-moon"></i>
+            </button>
+            <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light me-2">Login</a>
+            <a href="{{ url_for('auth.register') }}" class="btn btn-success">Register</a>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Public Flash Messages -->
+    <div class="container mt-3">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+              {{ message }}
+              <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+    </div>
+
+    {% block public_content %}{% endblock %}
+
+    <footer class="bg-dark text-light py-4 mt-5 border-top border-secondary">
+      <div class="container text-center">
+        <p class="mb-1">&copy; 2026 {{ hospital_name }}. All rights reserved.</p>
+        <p class="small text-muted mb-0">Smart Hospital Management System • Demo College Project</p>
+      </div>
+    </footer>
+  {% endif %}
+
+  <!-- Bootstrap 5 JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Custom JS Files -->
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/search.js') }}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

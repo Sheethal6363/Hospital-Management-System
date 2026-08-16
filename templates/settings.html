@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}System Settings - {{ hospital_name }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card-custom mb-4">
+      <div class="card-custom-header">
+        <h5><i class="fas fa-sliders-h text-teal me-2"></i> Application & Account Settings</h5>
+      </div>
+      <div class="card-custom-body">
+        <div class="mb-4">
+          <h6 class="fw-bold mb-3 text-teal"><i class="fas fa-palette me-2"></i> Interface Appearance</h6>
+          <div class="d-flex align-items-center justify-content-between p-3 border rounded bg-light-subtle">
+            <div>
+              <div class="fw-semibold">Dark / Light Mode</div>
+              <div class="small text-muted">Switch between dark mode and light mode theme</div>
+            </div>
+            <div>
+              <button class="btn btn-outline-teal btn-sm" id="settings-theme-toggle">
+                <i class="fas fa-moon me-1"></i> Toggle Theme
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <h6 class="fw-bold mb-3 text-teal"><i class="fas fa-bell me-2"></i> Notification Preferences</h6>
+          <div class="form-check form-switch mb-3">
+            <input class="form-check-input" type="checkbox" id="emailNotif" checked>
+            <label class="form-check-label fw-medium" for="emailNotif">Email notifications for appointment updates</label>
+          </div>
+          <div class="form-check form-switch mb-3">
+            <input class="form-check-input" type="checkbox" id="smsNotif" checked>
+            <label class="form-check-label fw-medium" for="smsNotif">SMS alerts for medical records and billing receipts</label>
+          </div>
+        </div>
+
+        <div>
+          <h6 class="fw-bold mb-3 text-teal"><i class="fas fa-shield-alt me-2"></i> Security</h6>
+          <div class="d-flex align-items-center justify-content-between p-3 border rounded bg-light-subtle">
+            <div>
+              <div class="fw-semibold">Role Access Control</div>
+              <div class="small text-muted">Current role: <span class="badge bg-teal text-white text-capitalize">{{ current_user.role }}</span></div>
+            </div>
+            <span class="badge bg-success-subtle text-success border"><i class="fas fa-check-circle me-1"></i> Role Protected</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('settings-theme-toggle')?.addEventListener('click', () => {
+  const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
+  const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', newTheme);
+  localStorage.setItem('theme', newTheme);
+});
+</script>
+{% endblock %}

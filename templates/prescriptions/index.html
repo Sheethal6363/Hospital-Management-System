@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Prescriptions - {{ hospital_name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+  <div>
+    <h3 class="fw-bold mb-1">Prescription Management</h3>
+    <p class="text-muted small mb-0">View itemized dosage instructions and print official electronic prescriptions</p>
+  </div>
+  {% if current_user.role in ['Admin', 'Doctor'] %}
+  <a href="{{ url_for('prescriptions.add') }}" class="btn btn-teal"><i class="fas fa-plus me-1"></i> Create New Prescription</a>
+  {% endif %}
+</div>
+
+<div class="card-custom">
+  <div class="card-custom-body p-0">
+    <div class="table-responsive">
+      <table class="table table-custom align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Prescription ID</th>
+            <th>Patient Details</th>
+            <th>Prescribing Doctor</th>
+            <th>Date</th>
+            <th>Diagnosis</th>
+            <th>Medicines Count</th>
+            <th class="text-end">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if prescriptions %}
+            {% for pres in prescriptions %}
+            <tr>
+              <td class="fw-bold text-teal">{{ pres.prescription_id }}</td>
+              <td>
+                <div class="fw-semibold">{{ pres.patient.name }}</div>
+                <div class="small text-muted">{{ pres.patient.patient_id }}</div>
+              </td>
+              <td>Dr. {{ pres.doctor.name }}</td>
+              <td>{{ pres.prescription_date.strftime('%d %b %Y') }}</td>
+              <td><span class="small">{{ pres.diagnosis or 'N/A' }}</span></td>
+              <td><span class="badge bg-secondary">{{ pres.items|length }} Medicine(s)</span></td>
+              <td class="text-end">
+                <a href="{{ url_for('prescriptions.detail', id=pres.id) }}" class="btn btn-outline-teal btn-sm"><i class="fas fa-print me-1"></i> View / Print</a>
+              </td>
+            </tr>
+            {% endfor %}
+          {% else %}
+            <tr>
+              <td colspan="7" class="text-center text-muted py-5">No prescriptions recorded.</td>
+            </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

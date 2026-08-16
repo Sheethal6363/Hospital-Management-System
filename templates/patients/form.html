@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}{% if patient %}Edit Patient - {{ patient.name }}{% else %}Add New Patient - {{ hospital_name }}{% endif %}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card-custom">
+      <div class="card-custom-header">
+        <h5><i class="fas fa-user-injured text-teal me-2"></i> {% if patient %}Edit Patient Details ({{ patient.patient_id }}){% else %}Register New Patient{% endif %}</h5>
+      </div>
+      <div class="card-custom-body">
+        <form action="{% if patient %}{{ url_for('patients.edit', id=patient.id) }}{% else %}{{ url_for('patients.add') }}{% endif %}" method="POST">
+          
+          <h6 class="fw-bold text-teal border-bottom pb-2 mb-3">1. Personal Information</h6>
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label font-weight-medium">Full Name <span class="text-danger">*</span></label>
+              <input type="text" name="name" value="{{ patient.name if patient else '' }}" class="form-control" placeholder="e.g. Sarah Jenkins" required>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label font-weight-medium">Date of Birth <span class="text-danger">*</span></label>
+              <input type="date" name="date_of_birth" value="{{ patient.date_of_birth.strftime('%Y-%m-%d') if patient and patient.date_of_birth else '' }}" class="form-control" required>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label font-weight-medium">Gender <span class="text-danger">*</span></label>
+              <select name="gender" class="form-select" required>
+                <option value="Male" {% if patient and patient.gender == 'Male' %}selected{% endif %}>Male</option>
+                <option value="Female" {% if patient and patient.gender == 'Female' %}selected{% endif %}>Female</option>
+                <option value="Other" {% if patient and patient.gender == 'Other' %}selected{% endif %}>Other</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row g-3 mb-4">
+            <div class="col-md-4">
+              <label class="form-label font-weight-medium">Blood Group</label>
+              <select name="blood_group" class="form-select">
+                <option value="">Select Group</option>
+                {% for bg in ['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'] %}
+                <option value="{{ bg }}" {% if patient and patient.blood_group == bg %}selected{% endif %}>{{ bg }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label font-weight-medium">Phone Number <span class="text-danger">*</span></label>
+              <input type="tel" name="phone" value="{{ patient.phone if patient else '' }}" class="form-control" placeholder="+1 555-0199" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label font-weight-medium">Email Address</label>
+              <input type="email" name="email" value="{{ patient.email if patient else '' }}" class="form-control" placeholder="patient@example.com">
+            </div>
+          </div>
+
+          <h6 class="fw-bold text-teal border-bottom pb-2 mb-3">2. Emergency Contact & Residential Address</h6>
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label font-weight-medium">Emergency Contact Person</label>
+              <input type="text" name="emergency_contact" value="{{ patient.emergency_contact if patient else '' }}" class="form-control" placeholder="e.g. Spouse / Relative Name">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label font-weight-medium">Emergency Contact Phone</label>
+              <input type="tel" name="emergency_phone" value="{{ patient.emergency_phone if patient else '' }}" class="form-control" placeholder="+1 555-0188">
+            </div>
+            <div class="col-12">
+              <label class="form-label font-weight-medium">Residential Address</label>
+              <textarea name="address" class="form-control" rows="2" placeholder="Street, City, Zip Code">{{ patient.address if patient else '' }}</textarea>
+            </div>
+          </div>
+
+          <h6 class="fw-bold text-teal border-bottom pb-2 mb-3">3. Medical History & Allergies</h6>
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              <label class="form-label font-weight-medium">Pre-existing Medical Conditions</label>
+              <textarea name="medical_conditions" class="form-control" rows="2" placeholder="e.g. Hypertension, Type-2 Diabetes">{{ patient.medical_conditions if patient else '' }}</textarea>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label font-weight-medium">Known Allergies</label>
+              <textarea name="allergies" class="form-control" rows="2" placeholder="e.g. Penicillin, Peanuts">{{ patient.allergies if patient else '' }}</textarea>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-end gap-2 border-top pt-3">
+            <a href="{{ url_for('patients.index') }}" class="btn btn-outline-secondary">Cancel</a>
+            <button type="submit" class="btn btn-teal px-4 fw-semibold">Save Patient Details</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}Dr. {{ doctor.name }} Profile - {{ hospital_name }}{% endblock %}
+
+{% block content %}
+<div class="card-custom mb-4 overflow-hidden border-0 shadow-sm">
+  <div class="p-4 text-white" style="background: linear-gradient(135deg, #0f172a 0%, #3b82f6 100%);">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+      <div class="d-flex align-items-center gap-3">
+        <div class="avatar bg-white text-primary rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width: 64px; height: 64px; font-size: 1.5rem;">
+          Dr
+        </div>
+        <div>
+          <h3 class="fw-bold mb-1">Dr. {{ doctor.name }}</h3>
+          <div class="d-flex flex-wrap gap-2 align-items-center small text-light">
+            <span class="badge bg-primary">{{ doctor.doctor_id }}</span>
+            <span class="badge bg-info text-dark fw-bold">{{ doctor.specialization }}</span>
+            <span>• {{ doctor.qualification }}</span>
+            <span>• {{ doctor.experience }} Years Experience</span>
+          </div>
+        </div>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="{{ url_for('appointments.book') }}?doctor_id={{ doctor.id }}" class="btn btn-warning btn-sm fw-semibold"><i class="fas fa-calendar-plus me-1"></i> Book Appointment</a>
+        {% if current_user.is_admin() or (current_user.is_doctor() and doctor.user_id == current_user.id) %}
+        <a href="{{ url_for('doctors.edit', id=doctor.id) }}" class="btn btn-light btn-sm text-primary fw-semibold"><i class="fas fa-edit me-1"></i> Edit Profile</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  
+  <div class="card-custom-body bg-light-subtle">
+    <div class="row g-3">
+      <div class="col-md-3 border-end">
+        <div class="small text-muted fw-bold">CONSULTATION FEE</div>
+        <div class="fs-4 fw-bold text-success">₹{{ "%.2f"|format(doctor.consultation_fee) }}</div>
+      </div>
+      <div class="col-md-3 border-end">
+        <div class="small text-muted fw-bold">AVAILABILITY SCHEDULE</div>
+        <div class="fw-semibold text-main"><i class="fas fa-clock text-warning me-1"></i> {{ doctor.availability }}</div>
+      </div>
+      <div class="col-md-3 border-end">
+        <div class="small text-muted fw-bold">CONTACT PHONE & EMAIL</div>
+        <div class="small fw-semibold"><i class="fas fa-phone text-muted me-1"></i>{{ doctor.phone }}</div>
+        <div class="small text-muted"><i class="fas fa-envelope text-muted me-1"></i>{{ doctor.email }}</div>
+      </div>
+      <div class="col-md-3">
+        <div class="small text-muted fw-bold">JOINING DATE</div>
+        <div class="fw-semibold"><i class="fas fa-calendar-alt text-teal me-1"></i>{{ doctor.joining_date.strftime('%d %b %Y') }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Doctor Assigned Appointments Table -->
+<div class="card-custom">
+  <div class="card-custom-header">
+    <h5><i class="fas fa-calendar-check text-primary me-2"></i> Scheduled Appointments for Dr. {{ doctor.name }}</h5>
+  </div>
+  <div class="card-custom-body p-0">
+    <div class="table-responsive">
+      <table class="table table-custom align-middle mb-0">
+        <thead>
+          <tr>
+            <th>App ID</th>
+            <th>Patient Name</th>
+            <th>Date & Time Slot</th>
+            <th>Reason for Visit</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if appointments %}
+            {% for app in appointments %}
+            <tr>
+              <td class="fw-bold text-teal">{{ app.appointment_id }}</td>
+              <td>
+                <a href="{{ url_for('patients.detail', id=app.patient_id) }}" class="text-decoration-none fw-semibold">{{ app.patient.name }}</a>
+                <div class="small text-muted">{{ app.patient.patient_id }}</div>
+              </td>
+              <td>{{ app.appointment_date.strftime('%d %b %Y') }} at <strong>{{ app.appointment_time }}</strong></td>
+              <td>{{ app.reason or 'N/A' }}</td>
+              <td>
+                {% if app.status == 'Completed' %}
+                  <span class="badge badge-status badge-completed">Completed</span>
+                {% elif app.status == 'Confirmed' %}
+                  <span class="badge badge-status badge-confirmed">Confirmed</span>
+                {% elif app.status == 'Scheduled' %}
+                  <span class="badge badge-status badge-scheduled">Scheduled</span>
+                {% else %}
+                  <span class="badge badge-status badge-cancelled">{{ app.status }}</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          {% else %}
+            <tr>
+              <td colspan="5" class="text-center text-muted py-4">No appointments scheduled for this doctor.</td>
+            </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

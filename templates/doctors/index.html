@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}Doctor Directory - {{ hospital_name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+  <div>
+    <h3 class="fw-bold mb-1">Doctor Directory</h3>
+    <p class="text-muted small mb-0">Browse specialist doctors, qualifications, availability schedules, and consultation fees</p>
+  </div>
+  {% if current_user.is_admin() %}
+  <a href="{{ url_for('doctors.add') }}" class="btn btn-teal"><i class="fas fa-user-md me-1"></i> Add Specialist Doctor</a>
+  {% endif %}
+</div>
+
+<!-- Search & Specialization Filter -->
+<div class="card-custom mb-4">
+  <div class="card-custom-body">
+    <form action="{{ url_for('doctors.index') }}" method="GET" class="row g-3">
+      <div class="col-md-6">
+        <div class="input-group">
+          <span class="input-group-text bg-transparent"><i class="fas fa-search text-muted"></i></span>
+          <input type="text" name="q" value="{{ query }}" class="form-control" placeholder="Search doctor by name, qualification, or ID...">
+        </div>
+      </div>
+      <div class="col-md-4">
+        <select name="specialization" class="form-select">
+          <option value="">All Specializations</option>
+          {% for spec in specializations %}
+          <option value="{{ spec }}" {% if specialization_filter == spec %}selected{% endif %}>{{ spec }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2 d-flex gap-2">
+        <button type="submit" class="btn btn-primary-custom w-100">Filter</button>
+        <a href="{{ url_for('doctors.index') }}" class="btn btn-outline-secondary" title="Reset Filters"><i class="fas fa-undo"></i></a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Doctor Cards Grid -->
+<div class="row g-4">
+  {% if doctors %}
+    {% for doc in doctors %}
+    <div class="col-lg-4 col-md-6">
+      <div class="card card-custom h-100 overflow-hidden">
+        <div class="p-3 bg-teal-light border-bottom d-flex justify-content-between align-items-center">
+          <span class="badge bg-teal">{{ doc.doctor_id }}</span>
+          {% if doc.is_active %}
+            <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25"><i class="fas fa-check-circle me-1"></i> Active</span>
+          {% else %}
+            <span class="badge bg-secondary">Inactive</span>
+          {% endif %}
+        </div>
+        <div class="card-custom-body">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <div class="avatar bg-primary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width: 54px; height: 54px; font-size: 1.25rem;">
+              Dr
+            </div>
+            <div>
+              <h5 class="fw-bold mb-0">Dr. {{ doc.name }}</h5>
+              <div class="text-teal font-weight-medium small">{{ doc.specialization }}</div>
+              <div class="small text-muted">{{ doc.qualification }}</div>
+            </div>
+          </div>
+
+          <ul class="list-unstyled small text-muted mb-3 border-top border-bottom py-2">
+            <li class="mb-1"><i class="fas fa-briefcase text-info me-2"></i> {{ doc.experience }} Years Experience</li>
+            <li class="mb-1"><i class="fas fa-clock text-warning me-2"></i> {{ doc.availability }}</li>
+            <li class="mb-1"><i class="fas fa-phone text-muted me-2"></i> {{ doc.phone }}</li>
+            <li><i class="fas fa-rupee-sign text-success me-2"></i> Consultation Fee: <strong class="text-main">₹{{ "%.2f"|format(doc.consultation_fee) }}</strong></li>
+          </ul>
+
+          <div class="d-flex gap-2">
+            <a href="{{ url_for('doctors.detail', id=doc.id) }}" class="btn btn-outline-teal btn-sm w-100">View Profile</a>
+            <a href="{{ url_for('appointments.book') }}?doctor_id={{ doc.id }}" class="btn btn-teal btn-sm w-100">Book Slot</a>
+            {% if current_user.is_admin() %}
+            <a href="{{ url_for('doctors.edit', id=doc.id) }}" class="btn btn-outline-secondary btn-sm" title="Edit Doctor"><i class="fas fa-edit"></i></a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  {% else %}
+    <div class="col-12 text-center text-muted py-5">
+      <i class="fas fa-user-md fa-3x mb-3 text-muted"></i>
+      <h5>No doctors found</h5>
+      <p class="small">Try clearing filter parameters or search terms.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

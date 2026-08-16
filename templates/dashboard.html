@@ -1,0 +1,241 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - {{ hospital_name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+  <div>
+    <h3 class="fw-bold mb-1">Hospital Overview Dashboard</h3>
+    <p class="text-muted small mb-0">Welcome back, <strong class="text-teal">{{ current_user.name }}</strong> ({{ current_user.role }})</p>
+  </div>
+  
+  {% if current_user.role in ['Admin', 'Doctor', 'Receptionist'] %}
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{{ url_for('patients.add') }}" class="btn btn-outline-teal btn-sm"><i class="fas fa-user-plus me-1"></i> Add Patient</a>
+    {% if current_user.is_admin() %}
+    <a href="{{ url_for('doctors.add') }}" class="btn btn-outline-primary btn-sm"><i class="fas fa-user-md me-1"></i> Add Doctor</a>
+    {% endif %}
+    <a href="{{ url_for('appointments.book') }}" class="btn btn-teal btn-sm"><i class="fas fa-calendar-plus me-1"></i> Book Appointment</a>
+    <a href="{{ url_for('billing.add') }}" class="btn btn-outline-warning btn-sm"><i class="fas fa-file-invoice me-1"></i> Create Bill</a>
+  </div>
+  {% else %}
+  <div>
+    <a href="{{ url_for('appointments.book') }}" class="btn btn-teal"><i class="fas fa-calendar-plus me-2"></i>Book New Appointment</a>
+  </div>
+  {% endif %}
+</div>
+
+{% if current_user.is_patient() and patient_profile %}
+<!-- Patient Personal Dashboard Banner -->
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="stat-card">
+      <div class="d-flex align-items-center justify-content-between">
+        <div>
+          <span class="stat-label">Patient ID</span>
+          <h4 class="stat-value text-teal">{{ patient_profile.patient_id }}</h4>
+        </div>
+        <div class="stat-icon teal"><i class="fas fa-id-card"></i></div>
+      </div>
+      <div class="mt-2 small text-muted">Blood Group: <strong>{{ patient_profile.blood_group or 'N/A' }}</strong></div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="stat-card">
+      <div class="d-flex align-items-center justify-content-between">
+        <div>
+          <span class="stat-label">Your Appointments</span>
+          <h4 class="stat-value text-primary">{{ patient_appointments|length }}</h4>
+        </div>
+        <div class="stat-icon blue"><i class="fas fa-calendar-check"></i></div>
+      </div>
+      <div class="mt-2 small text-muted">Active bookings</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="stat-card">
+      <div class="d-flex align-items-center justify-content-between">
+        <div>
+          <span class="stat-label">Prescriptions</span>
+          <h4 class="stat-value text-success">{{ patient_prescriptions|length }}</h4>
+        </div>
+        <div class="stat-icon green"><i class="fas fa-pills"></i></div>
+      </div>
+      <div class="mt-2 small text-muted">Active medications</div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{% if current_user.role in ['Admin', 'Doctor', 'Receptionist'] %}
+<!-- Admin & Staff Stat Cards Grid -->
+<div class="row g-3 mb-4">
+  <div class="col-lg-4 col-md-6">
+    <div class="stat-card">
+      <div class="d-flex align-items-center justify-content-between gap-2">
+        <div class="min-w-0">
+          <span class="stat-label">Patients</span>
+          <h3 class="stat-value">{{ stats.total_patients }}</h3>
+        </div>
+        <div class="stat-icon teal"><i class="fas fa-user-injured"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4 col-md-6">
+    <div class="stat-card">
+      <div class="d-flex align-items-center justify-content-between gap-2">
+        <div class="min-w-0">
+          <span class="stat-label">Doctors</span>
+          <h3 class="stat-value">{{ stats.total_doctors }}</h3>
+        </div>
+        <div class="stat-icon blue"><i class="fas fa-user-md"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4 col-md-6">
+    <div class="stat-card">
+      <div class="d-flex align-items-center justify-content-between gap-2">
+        <div class="min-w-0">
+          <span class="stat-label">Today's Appointments</span>
+          <h3 class="stat-value text-primary">{{ stats.todays_appointments_count }}</h3>
+        </div>
+        <div class="stat-icon blue"><i class="fas fa-calendar-day"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4 col-md-6">
+    <div class="stat-card">
+      <div class="d-flex align-items-center justify-content-between gap-2">
+        <div class="min-w-0">
+          <span class="stat-label">Pending Appointments</span>
+          <h3 class="stat-value text-warning">{{ stats.pending_appointments_count }}</h3>
+        </div>
+        <div class="stat-icon orange"><i class="fas fa-hourglass-half"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4 col-md-6">
+    <div class="stat-card">
+      <div class="d-flex align-items-center justify-content-between gap-2">
+        <div class="min-w-0">
+          <span class="stat-label">Total Revenue</span>
+          <h3 class="stat-value text-success">₹{{ stats.total_revenue }}</h3>
+        </div>
+        <div class="stat-icon green"><i class="fas fa-rupee-sign"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4 col-md-6">
+    <div class="stat-card">
+      <div class="d-flex align-items-center justify-content-between gap-2">
+        <div class="min-w-0">
+          <span class="stat-label">Outstanding Bills</span>
+          <h3 class="stat-value text-danger">₹{{ stats.outstanding_bills }}</h3>
+        </div>
+        <div class="stat-icon red"><i class="fas fa-file-invoice-dollar"></i></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Visual Charts Section -->
+<div class="row g-4 mb-4">
+  <div class="col-lg-6">
+    <div class="card-custom h-100">
+      <div class="card-custom-header">
+        <h5><i class="fas fa-chart-bar text-teal me-2"></i> Monthly Revenue Trend</h5>
+      </div>
+      <div class="card-custom-body" style="height: 280px; position: relative;">
+        <canvas id="revenueChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-3 col-md-6">
+    <div class="card-custom h-100">
+      <div class="card-custom-header">
+        <h5><i class="fas fa-chart-pie text-primary me-2"></i> Appointment Status</h5>
+      </div>
+      <div class="card-custom-body d-flex align-items-center justify-content-center" style="height: 280px; position: relative;">
+        <canvas id="appointmentStatusChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-3 col-md-6">
+    <div class="card-custom h-100">
+      <div class="card-custom-header">
+        <h5><i class="fas fa-stethoscope text-info me-2"></i> Doctor Specialties</h5>
+      </div>
+      <div class="card-custom-body d-flex align-items-center justify-content-center" style="height: 280px; position: relative;">
+        <canvas id="doctorSpecChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- Today's Appointments Table -->
+<div class="card-custom">
+  <div class="card-custom-header">
+    <h5><i class="fas fa-calendar-check text-teal me-2"></i> Today's Appointments ({{ today.strftime('%b %d, %Y') }})</h5>
+    <a href="{{ url_for('appointments.index') }}" class="btn btn-outline-secondary btn-sm">View All</a>
+  </div>
+  <div class="card-custom-body p-0">
+    <div class="table-responsive">
+      <table class="table table-custom align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Appointment ID</th>
+            <th>Patient</th>
+            <th>Doctor</th>
+            <th>Time Slot</th>
+            <th>Status</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if todays_appointments %}
+            {% for app in todays_appointments %}
+            <tr>
+              <td class="fw-semibold text-teal">{{ app.appointment_id }}</td>
+              <td>
+                <div class="fw-semibold">{{ app.patient.name }}</div>
+                <div class="small text-muted">{{ app.patient.patient_id }}</div>
+              </td>
+              <td>Dr. {{ app.doctor.name }} ({{ app.doctor.specialization }})</td>
+              <td><span class="badge bg-light text-dark border"><i class="far fa-clock me-1"></i>{{ app.appointment_time }}</span></td>
+              <td>
+                {% if app.status == 'Scheduled' %}
+                  <span class="badge badge-status badge-scheduled">Scheduled</span>
+                {% elif app.status == 'Confirmed' %}
+                  <span class="badge badge-status badge-confirmed">Confirmed</span>
+                {% elif app.status == 'Completed' %}
+                  <span class="badge badge-status badge-completed">Completed</span>
+                {% else %}
+                  <span class="badge badge-status badge-cancelled">{{ app.status }}</span>
+                {% endif %}
+              </td>
+              <td class="text-end">
+                <a href="{{ url_for('patients.detail', id=app.patient_id) }}" class="btn btn-outline-secondary btn-sm" title="View Patient Profile"><i class="fas fa-user-circle"></i> Profile</a>
+                {% if current_user.role in ['Admin', 'Doctor'] and app.status != 'Completed' %}
+                <a href="{{ url_for('medical_records.add', patient_id=app.patient_id, appointment_id=app.id) }}" class="btn btn-outline-teal btn-sm" title="Add Consultation Notes"><i class="fas fa-file-medical"></i> Diagnose</a>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          {% else %}
+            <tr>
+              <td colspan="6" class="text-center text-muted py-4">No appointments scheduled for today.</td>
+            </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

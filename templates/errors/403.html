@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}403 Forbidden - {{ hospital_name }}{% endblock %}
+{% block content %}
+<div class="container text-center py-5">
+  <div class="stat-icon red mx-auto mb-3" style="width: 80px; height: 80px; font-size: 2.5rem;"><i class="fas fa-user-slash"></i></div>
+  <h1 class="display-4 fw-bold text-danger">403</h1>
+  <h3 class="fw-bold">Access Denied</h3>
+  <p class="text-muted">You do not have administrative or role-based permission to view this resource.</p>
+  <a href="{{ url_for('dashboard.index') }}" class="btn btn-primary-custom mt-3">Return to Dashboard</a>
+</div>
+{% endblock %}

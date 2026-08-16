@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+
+{% block title %}Hospital Reports & Analytics - {{ hospital_name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3 no-print">
+  <div>
+    <h3 class="fw-bold mb-1">Reports & Analytics</h3>
+    <p class="text-muted small mb-0">Generate, filter, print, and export hospital administrative and financial reports</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('reports.export_csv') }}?report_type={{ report_type }}&start_date={{ start_date }}&end_date={{ end_date }}&doctor_id={{ doctor_id }}&status={{ status }}" class="btn btn-outline-success btn-sm"><i class="fas fa-file-csv me-1"></i> Export CSV</a>
+    <button onclick="window.print()" class="btn btn-teal btn-sm btn-print"><i class="fas fa-print me-1"></i> Print Report</button>
+  </div>
+</div>
+
+<!-- Filters Bar -->
+<div class="card-custom mb-4 no-print">
+  <div class="card-custom-body">
+    <form action="{{ url_for('reports.index') }}" method="GET" class="row g-3">
+      <div class="col-md-3">
+        <label class="form-label small text-muted">Report Type</label>
+        <select name="report_type" class="form-select form-select-sm" onchange="this.form.submit()">
+          <option value="appointments" {% if report_type == 'appointments' %}selected{% endif %}>Appointments Report</option>
+          <option value="revenue" {% if report_type == 'revenue' %}selected{% endif %}>Financial Revenue Report</option>
+          <option value="patients" {% if report_type == 'patients' %}selected{% endif %}>Patient Registrations Report</option>
+          <option value="doctors" {% if report_type == 'doctors' %}selected{% endif %}>Doctor Roster Report</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small text-muted">Start Date</label>
+        <input type="date" name="start_date" value="{{ start_date }}" class="form-control form-control-sm">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small text-muted">End Date</label>
+        <input type="date" name="end_date" value="{{ end_date }}" class="form-control form-control-sm">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small text-muted">Doctor</label>
+        <select name="doctor_id" class="form-select form-select-sm">
+          <option value="">All Doctors</option>
+          {% for doc in doctors %}
+          <option value="{{ doc.id }}" {% if doctor_id == doc.id %}selected{% endif %}>Dr. {{ doc.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2 d-flex align-items-end gap-1">
+        <button type="submit" class="btn btn-primary-custom btn-sm w-100"><i class="fas fa-filter me-1"></i> Filter</button>
+        <a href="{{ url_for('reports.index') }}" class="btn btn-outline-secondary btn-sm"><i class="fas fa-undo"></i></a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Report Summary Document Card -->
+<div class="card-custom printable-document">
+  <div class="card-custom-header">
+    <h5 class="text-capitalize"><i class="fas fa-table text-teal me-2"></i> {{ report_type }} Summary Report</h5>
+    <span class="badge bg-teal">{{ report_data|length }} Records Found</span>
+  </div>
+  <div class="card-custom-body p-0">
+    <div class="table-responsive">
+      {% if report_type == 'appointments' %}
+        <table class="table table-custom align-middle mb-0">
+          <thead>
+            <tr>
+              <th>App ID</th>
+              <th>Patient</th>
+              <th>Doctor</th>
+              <th>Date & Slot</th>
+              <th>Status</th>
+              <th>Reason</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for app in report_data %}
+            <tr>
+              <td class="fw-bold text-teal">{{ app.appointment_id }}</td>
+              <td>{{ app.patient.name }} ({{ app.patient.patient_id }})</td>
+              <td>Dr. {{ app.doctor.name }}</td>
+              <td>{{ app.appointment_date.strftime('%d %b %Y') }} ({{ app.appointment_time }})</td>
+              <td><span class="badge bg-secondary">{{ app.status }}</span></td>
+              <td class="small">{{ app.reason or 'N/A' }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" class="text-center text-muted py-4">No appointment records match filters.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+
+      {% elif report_type == 'revenue' %}
+        <table class="table table-custom align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Invoice ID</th>
+              <th>Patient</th>
+              <th>Doctor</th>
+              <th>Date</th>
+              <th>Total Amount</th>
+              <th>Paid</th>
+              <th>Balance</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for bill in report_data %}
+            <tr>
+              <td class="fw-bold text-teal">{{ bill.invoice_id }}</td>
+              <td>{{ bill.patient.name }}</td>
+              <td>Dr. {{ bill.doctor.name if bill.doctor else 'Hospital' }}</td>
+              <td>{{ bill.invoice_date.strftime('%d %b %Y') }}</td>
+              <td class="fw-bold">₹{{ "%.2f"|format(bill.total_amount) }}</td>
+              <td class="text-success">₹{{ "%.2f"|format(bill.amount_paid) }}</td>
+              <td class="text-danger fw-bold">₹{{ "%.2f"|format(bill.balance_due) }}</td>
+              <td><span class="badge bg-secondary">{{ bill.payment_status }}</span></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="8" class="text-center text-muted py-4">No billing records match filters.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+
+      {% elif report_type == 'patients' %}
+        <table class="table table-custom align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Patient ID</th>
+              <th>Name</th>
+              <th>Gender & DOB</th>
+              <th>Phone</th>
+              <th>Blood Group</th>
+              <th>Registration Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for pat in report_data %}
+            <tr>
+              <td class="fw-bold text-teal">{{ pat.patient_id }}</td>
+              <td class="fw-semibold">{{ pat.name }}</td>
+              <td>{{ pat.gender }} ({{ pat.date_of_birth.strftime('%d %b %Y') if pat.date_of_birth else '' }})</td>
+              <td>{{ pat.phone }}</td>
+              <td><span class="badge bg-danger bg-opacity-10 text-danger">{{ pat.blood_group or 'N/A' }}</span></td>
+              <td>{{ pat.created_at.strftime('%d %b %Y') }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" class="text-center text-muted py-4">No patient records match filters.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+
+      {% elif report_type == 'doctors' %}
+        <table class="table table-custom align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Doctor ID</th>
+              <th>Name</th>
+              <th>Specialization</th>
+              <th>Qualification</th>
+              <th>Experience</th>
+              <th>Fee (₹)</th>
+              <th>Availability</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for doc in report_data %}
+            <tr>
+              <td class="fw-bold text-teal">{{ doc.doctor_id }}</td>
+              <td class="fw-semibold">Dr. {{ doc.name }}</td>
+              <td><span class="badge bg-teal">{{ doc.specialization }}</span></td>
+              <td>{{ doc.qualification }}</td>
+              <td>{{ doc.experience }} Years</td>
+              <td class="fw-bold text-success">₹{{ "%.2f"|format(doc.consultation_fee) }}</td>
+              <td class="small">{{ doc.availability }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7" class="text-center text-muted py-4">No doctor records match filters.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

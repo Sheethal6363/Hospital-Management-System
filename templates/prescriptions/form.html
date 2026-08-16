@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}Create Prescription - {{ hospital_name }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-10">
+    <div class="card-custom">
+      <div class="card-custom-header">
+        <h5><i class="fas fa-pills text-teal me-2"></i> Create Electronic Prescription</h5>
+      </div>
+      <div class="card-custom-body">
+        <form action="{{ url_for('prescriptions.add') }}" method="POST">
+          
+          {% if selected_medical_record_id %}
+          <input type="hidden" name="medical_record_id" value="{{ selected_medical_record_id }}">
+          {% endif %}
+
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              <label class="form-label font-weight-medium">Patient <span class="text-danger">*</span></label>
+              <select name="patient_id" class="form-select" required>
+                <option value="">-- Select Patient --</option>
+                {% for pat in patients %}
+                <option value="{{ pat.id }}" {% if selected_patient_id == pat.id %}selected{% endif %}>{{ pat.name }} ({{ pat.patient_id }})</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label font-weight-medium">Prescribing Doctor <span class="text-danger">*</span></label>
+              <select name="doctor_id" class="form-select" required>
+                <option value="">-- Select Doctor --</option>
+                {% for doc in doctors %}
+                <option value="{{ doc.id }}" {% if current_doctor and current_doctor.id == doc.id %}selected{% endif %}>Dr. {{ doc.name }} ({{ doc.specialization }})</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label font-weight-medium">Diagnosis Summary</label>
+            <input type="text" name="diagnosis" class="form-control" placeholder="e.g. Acute Upper Respiratory Tract Infection">
+          </div>
+
+          <!-- Dynamic Medicines List Section -->
+          <div class="mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h6 class="fw-bold text-teal mb-0"><i class="fas fa-list-ol me-2"></i> Prescribed Medications List</h6>
+              <button type="button" class="btn btn-outline-teal btn-sm" onclick="addMedicineRow()"><i class="fas fa-plus me-1"></i> Add Another Medicine</button>
+            </div>
+
+            <div id="medicine-items-container">
+              <!-- Default Medicine Row 1 -->
+              <div class="row g-2 mb-2 medicine-item-row align-items-center">
+                <div class="col-md-3">
+                  <input type="text" name="medicine[]" class="form-control" placeholder="e.g. Paracetamol 500mg" required>
+                </div>
+                <div class="col-md-2">
+                  <input type="text" name="dosage[]" class="form-control" placeholder="e.g. 1 tablet" required>
+                </div>
+                <div class="col-md-2">
+                  <input type="text" name="frequency[]" class="form-control" placeholder="e.g. Twice daily" required>
+                </div>
+                <div class="col-md-2">
+                  <input type="text" name="duration[]" class="form-control" placeholder="e.g. 5 days" required>
+                </div>
+                <div class="col-md-2">
+                  <input type="text" name="item_instructions[]" class="form-control" placeholder="e.g. After food">
+                </div>
+                <div class="col-md-1 text-end">
+                  <button type="button" class="btn btn-outline-secondary btn-sm" disabled><i class="fas fa-trash"></i></button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label font-weight-medium">General Instructions / Precautions</label>
+            <textarea name="instructions" class="form-control" rows="2" placeholder="e.g. Drink plenty of warm fluids, rest, avoid cold beverages..."></textarea>
+          </div>
+
+          <div class="d-flex justify-content-end gap-2 border-top pt-3">
+            <a href="{{ url_for('prescriptions.index') }}" class="btn btn-outline-secondary">Cancel</a>
+            <button type="submit" class="btn btn-teal px-4 fw-semibold">Generate Prescription</button>
+          </div>
+
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

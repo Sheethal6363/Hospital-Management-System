@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Register Account - {{ hospital_name }}{% endblock %}
+
+{% block public_content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+      <div class="card card-custom border-0 shadow-lg rounded-4 overflow-hidden">
+        <div class="card-body p-4 p-md-5">
+          <div class="text-center mb-4">
+            <div class="stat-icon green mx-auto mb-2"><i class="fas fa-user-plus"></i></div>
+            <h4 class="fw-bold mb-1">Create an Account</h4>
+            <p class="text-muted small">Register for HealthPulse HMS portal access</p>
+          </div>
+
+          <form action="{{ url_for('auth.register') }}" method="POST">
+            <div class="mb-3">
+              <label class="form-label font-weight-medium">Full Name <span class="text-danger">*</span></label>
+              <input type="text" name="name" class="form-control" placeholder="e.g. John Doe" required>
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <label class="form-label font-weight-medium">Email Address <span class="text-danger">*</span></label>
+                <input type="email" name="email" class="form-control" placeholder="name@example.com" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label font-weight-medium">Phone Number</label>
+                <input type="tel" name="phone" class="form-control" placeholder="+1 555-0199">
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label font-weight-medium">Role <span class="text-danger">*</span></label>
+              <select name="role" class="form-select" required>
+                <option value="Patient" selected>Patient</option>
+                <option value="Doctor">Doctor</option>
+                <option value="Receptionist">Receptionist</option>
+                <option value="Admin">Admin</option>
+              </select>
+              <div class="form-text">Selecting 'Patient' automatically creates your medical record profile.</div>
+            </div>
+
+            <div class="row g-3 mb-4">
+              <div class="col-md-6">
+                <label class="form-label font-weight-medium">Password <span class="text-danger">*</span></label>
+                <input type="password" name="password" class="form-control" placeholder="••••••••" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label font-weight-medium">Confirm Password <span class="text-danger">*</span></label>
+                <input type="password" name="confirm_password" class="form-control" placeholder="••••••••" required>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary-custom w-100 py-2 fw-semibold">Register Account</button>
+          </form>
+
+          <div class="text-center mt-4">
+            <span class="small text-muted">Already registered? </span>
+            <a href="{{ url_for('auth.login') }}" class="small fw-bold text-teal text-decoration-none">Sign in here</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

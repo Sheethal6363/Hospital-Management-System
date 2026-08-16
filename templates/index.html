@@ -1,0 +1,263 @@
+{% extends "base.html" %}
+
+{% block title %}HealthPulse - Quality Healthcare, Smarter Management{% endblock %}
+
+{% block public_content %}
+<!-- Hero Section (Always Dark Slate-Teal Gradient) -->
+<section id="home" class="py-5 position-relative" style="background: linear-gradient(135deg, #0f172a 0%, #0d9488 100%) !important;">
+  <div class="container py-5">
+    <div class="row align-items-center">
+      <div class="col-lg-7 mb-4 mb-lg-0">
+        <span class="badge bg-light text-dark mb-3 px-3 py-2 rounded-pill fw-bold"><i class="fas fa-shield-alt text-success me-1"></i> Trusted SaaS Medical Platform</span>
+        <h1 class="display-4 fw-bold mb-3" style="color: #ffffff !important;">Quality Healthcare, <br><span style="color: #5eead4 !important;">Smarter Management</span></h1>
+        <p class="lead mb-4" style="color: #e2e8f0 !important;">
+          Empowering doctors, patients, and hospital administrative staff with seamless digital records, online appointment scheduling, printable invoices, and real-time medical analytics.
+        </p>
+        <div class="d-flex flex-wrap gap-3">
+          <a href="{{ url_for('auth.register') }}" class="btn btn-warning btn-lg px-4 fw-semibold shadow">Book Appointment Now</a>
+          <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light btn-lg px-4 fw-semibold" style="color: #ffffff !important; border-color: #ffffff !important;">Portal Login</a>
+        </div>
+      </div>
+      <div class="col-lg-5 text-center">
+        <!-- Emergency Support Box (Theme Adaptable Card) -->
+        <div class="p-4 rounded-4 shadow-lg text-start card-custom mb-0">
+          <h4 class="fw-bold mb-3 text-teal"><i class="fas fa-phone-volume text-danger me-2"></i> 24/7 Emergency Support</h4>
+          <p class="text-muted small mb-3">Immediate medical attention & ambulance dispatch available round the clock.</p>
+          <div class="p-3 card-custom border mb-3">
+            <div class="small text-uppercase text-muted fw-bold">Emergency Hotline</div>
+            <div class="fs-4 fw-bold text-danger">{{ hospital_phone }}</div>
+          </div>
+          <a href="#contact" class="btn btn-outline-danger w-100 fw-bold"><i class="fas fa-ambulance me-2"></i>Request Emergency Assistance</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Stats Summary Bar -->
+<section class="py-4 card-custom border-top-0 border-start-0 border-end-0 rounded-0 shadow-sm mb-0">
+  <div class="container">
+    <div class="row text-center g-4">
+      <div class="col-md-3 col-6 border-end">
+        <div class="fs-2 fw-bold text-teal">{{ total_doctors or 15 }}</div>
+        <div class="text-muted small fw-medium">Specialist Doctors</div>
+      </div>
+      <div class="col-md-3 col-6 border-end">
+        <div class="fs-2 fw-bold text-primary">{{ total_patients or 250 }}+</div>
+        <div class="text-muted small fw-medium">Registered Patients</div>
+      </div>
+      <div class="col-md-3 col-6 border-end">
+        <div class="fs-2 fw-bold text-success">24/7</div>
+        <div class="text-muted small fw-medium">Medical Services</div>
+      </div>
+      <div class="col-md-3 col-6">
+        <div class="fs-2 fw-bold text-warning">99.8%</div>
+        <div class="text-muted small fw-medium">Patient Satisfaction</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- About Section -->
+<section id="about" class="py-5">
+  <div class="container py-4">
+    <div class="row align-items-center">
+      <div class="col-lg-6 mb-4 mb-lg-0">
+        <div class="p-4 card-custom rounded-4 mb-0">
+          <i class="fas fa-hospital-user text-teal fa-3x mb-3"></i>
+          <h2 class="fw-bold mb-3" style="color: var(--text-main);">Modern Healthcare Management</h2>
+          <p class="text-muted">
+            HealthPulse Hospital Management System provides an integrated digital ecosystem connecting patients, clinical physicians, receptionists, and hospital administrators in one unified portal.
+          </p>
+          <ul class="list-unstyled text-muted mb-0">
+            <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i> Real-time doctor slot availability & double-booking prevention</li>
+            <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i> Multi-item digital prescriptions with printable layouts</li>
+            <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i> Automated itemized tax invoices & balance calculations</li>
+          </ul>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="row g-3">
+          <div class="col-6">
+            <div class="p-3 card-custom rounded-3 text-center mb-0">
+              <i class="fas fa-user-md fa-2x text-primary mb-2"></i>
+              <h6 class="fw-bold" style="color: var(--text-main);">Expert Doctors</h6>
+              <p class="small text-muted mb-0">Board-certified specialists across 9+ departments.</p>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="p-3 card-custom rounded-3 text-center mb-0">
+              <i class="fas fa-microscope fa-2x text-info mb-2"></i>
+              <h6 class="fw-bold" style="color: var(--text-main);">Advanced Diagnostics</h6>
+              <p class="small text-muted mb-0">Full laboratory & diagnostic reporting integrations.</p>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="p-3 card-custom rounded-3 text-center mb-0">
+              <i class="fas fa-prescription-bottle-alt fa-2x text-success mb-2"></i>
+              <h6 class="fw-bold" style="color: var(--text-main);">E-Prescriptions</h6>
+              <p class="small text-muted mb-0">Instant prescription generation & printable receipts.</p>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="p-3 card-custom rounded-3 text-center mb-0">
+              <i class="fas fa-file-invoice-dollar fa-2x text-warning mb-2"></i>
+              <h6 class="fw-bold" style="color: var(--text-main);">Transparent Billing</h6>
+              <p class="small text-muted mb-0">Multi-payment mode receipts & outstanding tracking.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Services Section -->
+<section id="services" class="py-5">
+  <div class="container py-4">
+    <div class="text-center mb-5">
+      <span class="text-teal fw-bold text-uppercase tracking-wide small">Clinical Excellence</span>
+      <h2 class="fw-bold" style="color: var(--text-main);">Our Medical Services</h2>
+      <p class="text-muted">Comprehensive care tailored to every patient's needs.</p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="card card-custom h-100 rounded-4 p-3">
+          <div class="card-body text-center">
+            <div class="stat-icon teal mx-auto mb-3"><i class="fas fa-heartbeat"></i></div>
+            <h5 class="card-title fw-bold" style="color: var(--text-main);">Cardiology</h5>
+            <p class="card-text text-muted small">Advanced cardiac diagnosis, ECG, echocardiography, and preventive heart health programs.</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card card-custom h-100 rounded-4 p-3">
+          <div class="card-body text-center">
+            <div class="stat-icon blue mx-auto mb-3"><i class="fas fa-brain"></i></div>
+            <h5 class="card-title fw-bold" style="color: var(--text-main);">Neurology</h5>
+            <p class="card-text text-muted small">Specialized neurological consultations, EEG testing, and comprehensive brain & nerve care.</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card card-custom h-100 rounded-4 p-3">
+          <div class="card-body text-center">
+            <div class="stat-icon green mx-auto mb-3"><i class="fas fa-child"></i></div>
+            <h5 class="card-title fw-bold" style="color: var(--text-main);">Pediatrics</h5>
+            <p class="card-text text-muted small">Compassionate infant, child, and adolescent healthcare, vaccinations, and growth monitoring.</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card card-custom h-100 rounded-4 p-3">
+          <div class="card-body text-center">
+            <div class="stat-icon orange mx-auto mb-3"><i class="fas fa-bone"></i></div>
+            <h5 class="card-title fw-bold" style="color: var(--text-main);">Orthopedics</h5>
+            <p class="card-text text-muted small">Bone, joint, and spine treatments, fracture care, and physical rehabilitation.</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card card-custom h-100 rounded-4 p-3">
+          <div class="card-body text-center">
+            <div class="stat-icon red mx-auto mb-3"><i class="fas fa-allergies"></i></div>
+            <h5 class="card-title fw-bold" style="color: var(--text-main);">Dermatology</h5>
+            <p class="card-text text-muted small">Comprehensive skin, hair, and nail therapeutic treatments with modern diagnostic tools.</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card card-custom h-100 rounded-4 p-3">
+          <div class="card-body text-center">
+            <div class="stat-icon teal mx-auto mb-3"><i class="fas fa-user-nurse"></i></div>
+            <h5 class="card-title fw-bold" style="color: var(--text-main);">General Medicine</h5>
+            <p class="card-text text-muted small">Routine medical checkups, chronic disease management, fever, and internal medicine.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Doctors Section -->
+<section id="doctors" class="py-5">
+  <div class="container py-4">
+    <div class="text-center mb-5">
+      <span class="text-teal fw-bold text-uppercase tracking-wide small">Medical Specialists</span>
+      <h2 class="fw-bold" style="color: var(--text-main);">Meet Our Specialist Doctors</h2>
+    </div>
+    <div class="row g-4">
+      {% if doctors %}
+        {% for doc in doctors %}
+        <div class="col-md-4">
+          <div class="card card-custom rounded-4 overflow-hidden h-100">
+            <div class="p-4 text-center card-custom-header flex-column">
+              <div class="avatar bg-primary text-white rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center" style="width: 70px; height: 70px; font-size: 1.5rem;">
+                Dr
+              </div>
+              <h5 class="fw-bold mb-1" style="color: var(--text-main);">Dr. {{ doc.name }}</h5>
+              <span class="badge bg-teal">{{ doc.specialization }}</span>
+            </div>
+            <div class="card-body">
+              <ul class="list-unstyled small text-muted mb-3">
+                <li class="mb-1"><i class="fas fa-graduation-cap text-primary me-2"></i> {{ doc.qualification }}</li>
+                <li class="mb-1"><i class="fas fa-briefcase text-info me-2"></i> {{ doc.experience }} Years Experience</li>
+                <li class="mb-1"><i class="fas fa-clock text-warning me-2"></i> {{ doc.availability }}</li>
+                <li><i class="fas fa-rupee-sign text-success me-2"></i> Fee: ₹{{ "%.2f"|format(doc.consultation_fee) }}</li>
+              </ul>
+              <a href="{{ url_for('auth.login') }}" class="btn btn-outline-teal w-100 btn-sm fw-semibold">Book Appointment</a>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="col-12 text-center text-muted py-4">
+          <p>Doctor profiles will be listed here after database seeding.</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<!-- Contact Section -->
+<section id="contact" class="py-5 card-custom border-0 rounded-0 mb-0">
+  <div class="container py-4">
+    <div class="row g-4">
+      <div class="col-md-6">
+        <h3 class="fw-bold mb-3 text-teal">Get In Touch</h3>
+        <p class="text-muted mb-4">Have questions about our hospital portal or services? Contact our desk anytime.</p>
+        <div class="d-flex align-items-center gap-3 mb-3">
+          <i class="fas fa-map-marker-alt fa-lg text-teal"></i>
+          <div>{{ hospital_address }}</div>
+        </div>
+        <div class="d-flex align-items-center gap-3 mb-3">
+          <i class="fas fa-phone-alt fa-lg text-teal"></i>
+          <div>{{ hospital_phone }}</div>
+        </div>
+        <div class="d-flex align-items-center gap-3 mb-3">
+          <i class="fas fa-envelope fa-lg text-teal"></i>
+          <div>{{ hospital_email }}</div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="p-4 rounded-4 card-custom border">
+          <h5 class="fw-bold mb-3 text-teal">Send Us A Message</h5>
+          <form onsubmit="alert('Thank you for contacting HealthPulse Medical Center!'); return false;">
+            <div class="mb-3">
+              <input type="text" class="form-control" placeholder="Your Full Name" required>
+            </div>
+            <div class="mb-3">
+              <input type="email" class="form-control" placeholder="Your Email Address" required>
+            </div>
+            <div class="mb-3">
+              <textarea class="form-control" rows="3" placeholder="Message / Query" required></textarea>
+            </div>
+            <button type="submit" class="btn btn-teal w-100 fw-bold">Send Message</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block title %}Appointment Management - {{ hospital_name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+  <div>
+    <h3 class="fw-bold mb-1">Appointment Management</h3>
+    <p class="text-muted small mb-0">Book, reschedule, track statuses, and prevent double-booking for doctor consultation slots</p>
+  </div>
+  <a href="{{ url_for('appointments.book') }}" class="btn btn-teal"><i class="fas fa-calendar-plus me-1"></i> Book New Appointment</a>
+</div>
+
+<!-- Filters Bar -->
+<div class="card-custom mb-4">
+  <div class="card-custom-body">
+    <form action="{{ url_for('appointments.index') }}" method="GET" class="row g-3">
+      <div class="col-md-3">
+        <label class="form-label small text-muted">Search Patient / App ID</label>
+        <input type="text" name="q" value="{{ query_search }}" class="form-control form-control-sm" placeholder="Search...">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small text-muted">Filter by Date</label>
+        <input type="date" name="date" value="{{ date_filter }}" class="form-control form-control-sm">
+      </div>
+      {% if not current_user.is_doctor() %}
+      <div class="col-md-3">
+        <label class="form-label small text-muted">Filter by Doctor</label>
+        <select name="doctor_id" class="form-select form-select-sm">
+          <option value="">All Doctors</option>
+          {% for doc in doctors %}
+          <option value="{{ doc.id }}" {% if doctor_filter == doc.id %}selected{% endif %}>Dr. {{ doc.name }} ({{ doc.specialization }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      {% endif %}
+      <div class="col-md-2">
+        <label class="form-label small text-muted">Status</label>
+        <select name="status" class="form-select form-select-sm">
+          <option value="">All Statuses</option>
+          {% for st in statuses %}
+          <option value="{{ st }}" {% if status_filter == st %}selected{% endif %}>{{ st }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-1 d-flex align-items-end gap-1">
+        <button type="submit" class="btn btn-primary-custom btn-sm w-100"><i class="fas fa-filter"></i></button>
+        <a href="{{ url_for('appointments.index') }}" class="btn btn-outline-secondary btn-sm"><i class="fas fa-undo"></i></a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Appointments Table -->
+<div class="card-custom">
+  <div class="card-custom-body p-0">
+    <div class="table-responsive">
+      <table class="table table-custom align-middle mb-0">
+        <thead>
+          <tr>
+            <th>App ID</th>
+            <th>Patient Details</th>
+            <th>Doctor</th>
+            <th>Date & Time</th>
+            <th>Reason</th>
+            <th>Status</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if appointments %}
+            {% for app in appointments %}
+            <tr>
+              <td class="fw-bold text-teal">{{ app.appointment_id }}</td>
+              <td>
+                <div class="fw-semibold">{{ app.patient.name }}</div>
+                <div class="small text-muted">{{ app.patient.patient_id }} • {{ app.patient.phone }}</div>
+              </td>
+              <td>Dr. {{ app.doctor.name }} <div class="small text-muted">{{ app.doctor.specialization }}</div></td>
+              <td>
+                <div class="fw-semibold">{{ app.appointment_date.strftime('%d %b %Y') }}</div>
+                <span class="badge bg-light text-dark border"><i class="far fa-clock me-1"></i>{{ app.appointment_time }}</span>
+              </td>
+              <td><span class="small">{{ app.reason or 'Routine Consultation' }}</span></td>
+              <td>
+                {% if app.status == 'Scheduled' %}
+                  <span class="badge badge-status badge-scheduled">Scheduled</span>
+                {% elif app.status == 'Confirmed' %}
+                  <span class="badge badge-status badge-confirmed">Confirmed</span>
+                {% elif app.status == 'Completed' %}
+                  <span class="badge badge-status badge-completed">Completed</span>
+                {% else %}
+                  <span class="badge badge-status badge-cancelled">{{ app.status }}</span>
+                {% endif %}
+              </td>
+              <td class="text-end">
+                <div class="dropdown d-inline-block">
+                  <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown">Manage</button>
+                  <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                    {% if current_user.role in ['Admin', 'Doctor', 'Receptionist'] %}
+                    <li><h6 class="dropdown-header">Update Status</h6></li>
+                    {% for st in statuses %}
+                    <li>
+                      <form action="{{ url_for('appointments.update_status', id=app.id) }}" method="POST">
+                        <input type="hidden" name="status" value="{{ st }}">
+                        <button type="submit" class="dropdown-item small {% if app.status == st %}fw-bold text-teal{% endif %}">{{ st }}</button>
+                      </form>
+                    </li>
+                    {% endfor %}
+                    <li><hr class="dropdown-divider"></li>
+                    {% endif %}
+                    
+                    {% if app.status != 'Completed' and app.status != 'Cancelled' %}
+                    <li><a class="dropdown-item" href="{{ url_for('appointments.reschedule', id=app.id) }}"><i class="fas fa-calendar-alt text-warning me-2"></i>Reschedule Slot</a></li>
+                    <li>
+                      <form action="{{ url_for('appointments.cancel', id=app.id) }}" method="POST" onsubmit="return confirm('Cancel this appointment?');">
+                        <button type="submit" class="dropdown-item text-danger"><i class="fas fa-times-circle me-2"></i>Cancel Appointment</button>
+                      </form>
+                    </li>
+                    {% endif %}
+
+                    {% if current_user.role in ['Admin', 'Doctor'] and app.status != 'Completed' %}
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item text-teal" href="{{ url_for('medical_records.add', patient_id=app.patient_id, appointment_id=app.id) }}"><i class="fas fa-stethoscope me-2"></i>Create Medical Record</a></li>
+                    {% endif %}
+                  </ul>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          {% else %}
+            <tr>
+              <td colspan="7" class="text-center text-muted py-5">
+                <i class="fas fa-calendar-times fa-2x mb-2 d-block"></i>
+                No appointment records matching filters.
+              </td>
+            </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

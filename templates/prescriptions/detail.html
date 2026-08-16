@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}Prescription {{ prescription.prescription_id }} - {{ hospital_name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 no-print">
+  <a href="{{ url_for('prescriptions.index') }}" class="btn btn-outline-secondary btn-sm"><i class="fas fa-arrow-left me-1"></i> Back to Prescriptions</a>
+  <button onclick="window.print()" class="btn btn-teal btn-print"><i class="fas fa-print me-2"></i> Print Prescription</button>
+</div>
+
+<!-- Printable Prescription Sheet -->
+<div class="card card-custom border shadow-sm printable-document">
+  <div class="card-body p-4 p-md-5">
+    
+    <!-- Clinic Header -->
+    <div class="d-flex justify-content-between align-items-start border-bottom pb-4 mb-4">
+      <div>
+        <h2 class="fw-bold text-teal mb-1"><i class="fas fa-heartpulse me-2"></i>{{ hospital_name }}</h2>
+        <div class="small text-muted">{{ hospital_address }}</div>
+        <div class="small text-muted">Phone: {{ hospital_phone }} • Email: {{ hospital_email }}</div>
+      </div>
+      <div class="text-end">
+        <h4 class="fw-bold text-dark mb-1">MEDICAL PRESCRIPTION</h4>
+        <div class="badge bg-teal fs-6">{{ prescription.prescription_id }}</div>
+        <div class="small text-muted mt-1">Date: {{ prescription.prescription_date.strftime('%d %b %Y') }}</div>
+      </div>
+    </div>
+
+    <!-- Info Grid -->
+    <div class="row g-3 p-3 bg-light rounded-3 mb-4">
+      <div class="col-md-6 border-end">
+        <h6 class="fw-bold text-uppercase text-muted small mb-2">PATIENT DETAILS</h6>
+        <div class="fs-5 fw-bold text-dark">{{ prescription.patient.name }}</div>
+        <div class="small text-muted">ID: <strong>{{ prescription.patient.patient_id }}</strong> | Age: {{ prescription.patient.age }} Yrs | Gender: {{ prescription.patient.gender }}</div>
+        <div class="small text-muted">Phone: {{ prescription.patient.phone }}</div>
+      </div>
+      <div class="col-md-6">
+        <h6 class="fw-bold text-uppercase text-muted small mb-2">PRESCRIBING DOCTOR</h6>
+        <div class="fs-5 fw-bold text-primary">Dr. {{ prescription.doctor.name }}</div>
+        <div class="small text-muted">{{ prescription.doctor.specialization }} ({{ prescription.doctor.qualification }})</div>
+        <div class="small text-muted">Lic / Reg ID: {{ prescription.doctor.doctor_id }}</div>
+      </div>
+    </div>
+
+    {% if prescription.diagnosis %}
+    <div class="mb-4">
+      <h6 class="fw-bold text-teal"><i class="fas fa-diagnoses me-1"></i> Diagnosis: <span class="text-dark font-weight-medium">{{ prescription.diagnosis }}</span></h6>
+    </div>
+    {% endif %}
+
+    <!-- Rx Symbol & Medicines Table -->
+    <div class="mb-4">
+      <div class="fs-2 fw-bold text-teal mb-2" style="font-family: Georgia, serif; font-style: italic;">Rx</div>
+      <div class="table-responsive">
+        <table class="table table-bordered align-middle">
+          <thead class="table-light">
+            <tr>
+              <th style="width: 5%;">#</th>
+              <th style="width: 30%;">Medicine Name</th>
+              <th style="width: 20%;">Dosage</th>
+              <th style="width: 20%;">Frequency</th>
+              <th style="width: 15%;">Duration</th>
+              <th style="width: 10%;">Instructions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in prescription.items %}
+            <tr>
+              <td class="fw-bold text-muted">{{ loop.index }}</td>
+              <td class="fw-bold text-dark">{{ item.medicine }}</td>
+              <td>{{ item.dosage }}</td>
+              <td>{{ item.frequency }}</td>
+              <td>{{ item.duration }}</td>
+              <td class="small text-muted">{{ item.instructions or '-' }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    {% if prescription.instructions %}
+    <div class="p-3 bg-light rounded border mb-4">
+      <h6 class="fw-bold text-muted small mb-1">GENERAL DOCTOR INSTRUCTIONS:</h6>
+      <p class="mb-0 small">{{ prescription.instructions }}</p>
+    </div>
+    {% endif %}
+
+    <!-- Doctor Signature Line -->
+    <div class="row pt-5 mt-4">
+      <div class="col-md-6">
+        <div class="small text-muted">
+          <em>This is an official electronically generated medical prescription.</em>
+        </div>
+      </div>
+      <div class="col-md-6 text-end">
+        <div class="d-inline-block text-center border-top border-dark pt-2" style="width: 200px;">
+          <div class="fw-bold">Dr. {{ prescription.doctor.name }}</div>
+          <div class="small text-muted">Doctor's Signature</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
